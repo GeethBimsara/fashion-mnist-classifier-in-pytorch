@@ -58,8 +58,19 @@ def load_fashion_mnist(n_train: int = 10000, n_test: int = 2000) :
         "y_test": torch.from_numpy(y_test_np.copy()).to(dtype=torch.int64),
     }
 
-# Step 2 - FashionDataset (not yet solved)
-# TODO: implement
+# Step 2 - FashionDataset
+class FashionDataset(Dataset):
+    def __init__(self, X, y, mean=0.2860, std=0.3530):
+        self.X = X
+        self.y = y
+        self.mean = mean
+        self.std = std
+
+    def __len__(self):
+        return len(self.X)
+
+    def __getitem__(self, i):
+        return ((self.X[i] - self.mean) / self.std, self.y[i])
 
 # Step 3 - make_loaders (not yet solved)
 # TODO: implement
