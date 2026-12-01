@@ -72,8 +72,47 @@ class FashionDataset(Dataset):
     def __getitem__(self, i):
         return ((self.X[i] - self.mean) / self.std, self.y[i])
 
-# Step 3 - make_loaders (not yet solved)
-# TODO: implement
+# Step 3 - make_loaders
+from torch.utils.data import DataLoader
+
+
+def make_loaders(data, batch_size=64, val_size=2000, seed=42):
+    X_train_full = data["X_train"]
+    y_train_full = data["y_train"]
+
+    X_tr, y_tr = X_train_full[:-val_size], y_train_full[:-val_size]
+    X_val, y_val = X_train_full[-val_size:], y_train_full[-val_size:]
+    X_test, y_test = data["X_test"], data["y_test"]
+
+    train_ds = FashionDataset(X_tr, y_tr)
+    val_ds = FashionDataset(X_val, y_val)
+    test_ds = FashionDataset(X_test, y_test)
+
+    generator = torch.Generator().manual_seed(seed)
+
+    train_loader = DataLoader(
+        train_ds,
+        batch_size=batch_size,
+        shuffle=True,
+        generator=generator,
+    )
+    val_loader = DataLoader(
+        val_ds,
+        batch_size=batch_size,
+        shuffle=False,
+    )
+    test_loader = DataLoader(
+        test_ds,
+        batch_size=batch_size,
+        shuffle=False,
+    )
+
+    return {
+        "train": train_loader,
+        "val": val_loader,
+        "test": test_loader,
+        "sizes": (len(train_ds), len(val_ds), len(test_ds)),
+    }
 
 # Step 4 - MLP (not yet solved)
 # TODO: implement
